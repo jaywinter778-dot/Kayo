@@ -1,0 +1,96 @@
+// KAYO — seed catalogue. Real structured data, demo-local until Supabase keys are set.
+// Covers & panels are original SVG/CSS artwork generated from each series' palette — no copied art.
+export type SeriesType = 'manga' | 'manhwa' | 'manhua' | 'novel';
+export type PanelKind = 'hero' | 'wide' | 'tall' | 'image' | 'narrative' | 'dialogue' | 'quote' | 'red' | 'black' | 'white' | 'split';
+export interface Panel { id: string; kind: PanelKind; text?: string; speaker?: string; caption?: string; motif?: string; bg?: string; aspect?: string; width?: 'full' | 'wide' | 'half' | 'narrow'; }
+export interface Chapter { number: number; title: string; date: string; pages: number; panels: Panel[]; text?: string[]; }
+export interface Series {
+  id: string; slug: string; title: string; altTitles: string[]; type: SeriesType;
+  status: 'Ongoing' | 'Completed' | 'Hiatus'; author: string; artist: string;
+  genres: string[]; tags: string[]; rating: number; ratingsCount: number; views: number;
+  year: number; origin: string; description: string; featured?: boolean; editorsPick?: boolean;
+  palette: { bg: string; accent: string; ink: string; motif: string };
+  modes: ('cinematic' | 'classic' | 'novel')[]; chapters: Chapter[];
+}
+export const GENRES = ['Action','Adventure','Fantasy','Romance','Thriller','Horror','Sci-Fi','Drama','Mystery','Slice of Life','Supernatural','Historical','Comedy','Psychological'];
+const D = (d: string) => d;
+function cinematicPanels(s: { title: string; palette: { accent: string; motif: string } }, beats: string[]): Panel[] {
+  return [
+    { id: 'p1', kind: 'hero', motif: s.palette.motif, caption: s.title, aspect: 'aspect-[4/5]' },
+    { id: 'p2', kind: 'narrative', text: beats[0] },
+    { id: 'p3', kind: 'tall', motif: s.palette.motif, caption: 'The wanderer', aspect: 'aspect-[3/4]' },
+    { id: 'p4', kind: 'dialogue', speaker: '???', text: beats[1] },
+    { id: 'p5', kind: 'wide', motif: 'city', caption: 'The city wakes', aspect: 'aspect-[16/9]' },
+    { id: 'p6', kind: 'narrative', text: beats[2] },
+    { id: 'p7', kind: 'red', text: beats[3], motif: s.palette.motif },
+    { id: 'p8', kind: 'dialogue', speaker: 'Hero', text: beats[4] || 'I will see this through to the end.' },
+    { id: 'p9', kind: 'black', text: 'To be continued —', motif: s.palette.motif },
+  ];
+}
+function novelText(title: string, author: string): string[] {
+  return [
+    `The night did not fall on ${title} all at once. It arrived the way all important things arrive — quietly, and then everywhere.`,
+    `“You cannot run from a story that already knows your name,” the old woman said, without looking up from her tea. Her hands did not tremble. That was the most frightening part.`,
+    `Rain began to draw thin lines across the window, and for a moment the whole city seemed to hold its breath. Somewhere below, a train sighed into the station. Somewhere above, a decision was being made that could not be unmade.`,
+    `By morning, nothing would be the same. That was the promise — and the price.`,
+    `Chapter One ends here, but the road does not. Turn the page, and walk a little further into the dark.`,
+  ];
+}
+function makeChapters(s: Omit<Series,'chapters'>, beats: string[]): Chapter[] {
+  const n = s.type === 'novel' ? 18 : s.status === 'Completed' ? 24 : 32;
+  const out: Chapter[] = [];
+  for (let i = 1; i <= n; i++) {
+    out.push({
+      number: i, title: i === 1 ? 'The First Night' : i === 2 ? 'What Wakes' : `Chapter ${i}`,
+      date: `2026-${String(1 + (i % 11)).padStart(2, '0')}-${String(1 + (i % 27)).padStart(2, '0')}`,
+      pages: 14 + (i % 9),
+      panels: i === 1 ? cinematicPanels(s, beats) : cinematicPanels(s, [`In chapter ${i}, the road grows longer.`, '“We are close now.”', 'Nothing here is what it seems.', 'The red sky opens.', 'Hold on.']),
+      text: novelText(s.title, s.author),
+    });
+  }
+  return out;
+}
+const RAW: Omit<Series, 'chapters'>[] = [
+  { id:'nocturne-ink', slug:'nocturne-ink', title:'Nocturne Ink', altTitles:['夜のインク','Ink of the Night'], type:'manga', status:'Ongoing', author:'Aoi Kurosawa', artist:'Aoi Kurosawa', genres:['Fantasy','Mystery','Supernatural'], tags:['nocturne','ink-magic','wanderer'], rating:4.9, ratingsCount:18420, views:2840000, year:2024, origin:'Japan', description:'A lone ink-wanderer crosses a land of nothingness, following a humming monolith to a red portal that should not exist. Every stroke he draws becomes real — and every real thing demands a price.', featured:true, editorsPick:true, palette:{bg:'#0a0a0a',accent:'#c8102e',ink:'#f7f3ec',motif:'moon'}, modes:['cinematic','classic'] },
+  { id:'crimson-saint', slug:'crimson-saint', title:'The Crimson Saint', altTitles:['紅の聖者'], type:'manhwa', status:'Ongoing', author:'Han Seo-Jun', artist:'Min Jiwoo', genres:['Action','Fantasy','Drama'], tags:['saint','revenge','red-sky'], rating:4.8, ratingsCount:22110, views:3920000, year:2023, origin:'Korea', description:'Betrayed by the temple she served, a saint wakes in an exalted red room with three bottles on the altar — and a choice that will shatter the heavens.', featured:true, editorsPick:true, palette:{bg:'#8f0b20',accent:'#f7f3ec',ink:'#111111',motif:'temple'}, modes:['cinematic','classic'] },
+  { id:'paper-moon', slug:'paper-moon', title:'Paper Moon Academy', altTitles:['紙の月'], type:'manga', status:'Completed', author:'Yuki Tanaka', artist:'Yuki Tanaka', genres:['Romance','Slice of Life','Comedy'], tags:['school','paper-cranes','first-love'], rating:4.7, ratingsCount:9840, views:1210000, year:2022, origin:'Japan', description:'A shy origami club president folds a thousand paper moons to confess — and accidentally folds the whole school into her wish.', palette:{bg:'#f7f3ec',accent:'#2b4a8f',ink:'#111111',motif:'moon'}, modes:['classic','cinematic'] },
+  { id:'iron-lotus', slug:'iron-lotus', title:'Iron Lotus', altTitles:['铁莲'], type:'manhua', status:'Ongoing', author:'Li Wei', artist:'Chen Xia', genres:['Action','Historical','Fantasy'], tags:['martial-arts','lotus','empire'], rating:4.8, ratingsCount:15230, views:2480000, year:2023, origin:'China', description:'In a empire where cultivation is law, a blacksmith’s daughter forges a lotus of iron that blooms only for those who have nothing left to lose.', featured:true, palette:{bg:'#111111',accent:'#c9a227',ink:'#f7f3ec',motif:'lotus'}, modes:['cinematic','classic'] },
+  { id:'solo-ember', slug:'solo-ember', title:'Solo Ember', altTitles:['Ember Hunter'], type:'manhwa', status:'Ongoing', author:'Park Daehyun', artist:'Kang Sora', genres:['Action','Fantasy','Thriller'], tags:['hunter','system','ember'], rating:4.9, ratingsCount:31200, views:6100000, year:2024, origin:'Korea', description:'The weakest hunter alive inherits an ember that burns backwards through time. Every flame he spends, he remembers a future he has not lived yet.', featured:true, palette:{bg:'#0a0a0a',accent:'#e86a1a',ink:'#f7f3ec',motif:'flame'}, modes:['classic','cinematic'] },
+  { id:'silent-observatory', slug:'silent-observatory', title:'The Silent Observatory', altTitles:['沈黙の天文台'], type:'novel', status:'Completed', author:'Elena Marchetti', artist:'Elena Marchetti', genres:['Mystery','Sci-Fi','Psychological'], tags:['observatory','time','letters'], rating:4.8, ratingsCount:7610, views:890000, year:2021, origin:'Italy', description:'A novel in letters between two astronomers who have never met, watching the same star die — one in 1924, one in 2026.', featured:true, editorsPick:true, palette:{bg:'#1a2332',accent:'#c8102e',ink:'#f7f3ec',motif:'stars'}, modes:['novel','cinematic'] },
+  { id:'ink-and-ash', slug:'ink-and-ash', title:'Ink & Ash', altTitles:['墨と灰'], type:'manga', status:'Ongoing', author:'Ren Ishida', artist:'Ren Ishida', genres:['Horror','Supernatural','Thriller'], tags:['yokai','ash','ink'], rating:4.6, ratingsCount:11200, views:1750000, year:2024, origin:'Japan', description:'A calligrapher discovers her ink is mixed with ash from a burned shrine — and the words she writes begin to walk the streets at night.', palette:{bg:'#0a0a0a',accent:'#7a1f1f',ink:'#f7f3ec',motif:'shrine'}, modes:['classic','cinematic'] },
+  { id:'starlight-bakery', slug:'starlight-bakery', title:'Starlight Bakery', altTitles:['별빛 베이커리'], type:'manhwa', status:'Completed', author:'Choi Eunbi', artist:'Choi Eunbi', genres:['Romance','Slice of Life','Fantasy'], tags:['bakery','stars','healing'], rating:4.7, ratingsCount:8930, views:1040000, year:2022, origin:'Korea', description:'A bakery that only opens after midnight, where the bread remembers the people who ate it — and a baker who cannot remember herself.', palette:{bg:'#f7f3ec',accent:'#d97706',ink:'#111111',motif:'stars'}, modes:['classic'] },
+  { id:'nine-tailed', slug:'nine-tailed', title:'Nine-Tailed Contract', altTitles:['九尾契約'], type:'manhua', status:'Ongoing', author:'Zhao Lin', artist:'Zhao Lin', genres:['Romance','Fantasy','Drama'], tags:['fox-spirit','contract','shanghai'], rating:4.7, ratingsCount:13450, views:1980000, year:2023, origin:'China', description:'A debt collector in old Shanghai signs a contract with a nine-tailed fox: one year of luck, in exchange for one memory a month.', palette:{bg:'#8f0b20',accent:'#c9a227',ink:'#f7f3ec',motif:'fox'}, modes:['cinematic','classic'] },
+  { id:'last-librarian', slug:'the-last-librarian', title:'The Last Librarian', altTitles:['最後の司書'], type:'novel', status:'Ongoing', author:'Samuel Okafor', artist:'Samuel Okafor', genres:['Fantasy','Adventure','Mystery'], tags:['library','books','worlds'], rating:4.9, ratingsCount:10200, views:1420000, year:2023, origin:'Nigeria', description:'Every book ever burned lives in one library. Its last librarian must shelve a book that has not been written yet — by a reader who has not been born.', featured:true, palette:{bg:'#0f2a1d',accent:'#c9a227',ink:'#f7f3ec',motif:'library'}, modes:['novel'] },
+  { id:'blade-of-dawn', slug:'blade-of-dawn', title:'Blade of Dawn', altTitles:['暁の刃'], type:'manga', status:'Ongoing', author:'Kaito Mori', artist:'Kaito Mori', genres:['Action','Adventure','Fantasy'], tags:['sword','dawn','ronin'], rating:4.6, ratingsCount:12800, views:1890000, year:2023, origin:'Japan', description:'A ronin whose sword only cuts at dawn takes one last job: escort a girl who is the dawn itself.', palette:{bg:'#f7f3ec',accent:'#c8102e',ink:'#111111',motif:'sword'}, modes:['classic','cinematic'] },
+  { id:'my-villainess', slug:'my-villainess-system', title:'My Villainess System', altTitles:['악녀 시스템'], type:'manhwa', status:'Ongoing', author:'Lee Hayoon', artist:'Jung Mira', genres:['Romance','Fantasy','Comedy'], tags:['villainess','system','isekai'], rating:4.8, ratingsCount:27600, views:5200000, year:2024, origin:'Korea', description:'Reborn as the villainess, she decides to be so spectacularly villainous that the heroine falls for her instead.', palette:{bg:'#2d1b4e',accent:'#e879f9',ink:'#f7f3ec',motif:'crown'}, modes:['classic'] },
+  { id:'celestial-chef', slug:'celestial-chef', title:'Celestial Chef', altTitles:['天厨'], type:'manhua', status:'Completed', author:'Wang Hao', artist:'Liu Mei', genres:['Comedy','Fantasy','Slice of Life'], tags:['cooking','gods','food'], rating:4.5, ratingsCount:6200, views:760000, year:2021, origin:'China', description:'A street-food chef is hired to cook for the Jade Emperor — who has never tasted salt.', palette:{bg:'#f7f3ec',accent:'#059669',ink:'#111111',motif:'food'}, modes:['classic'] },
+  { id:'echoes-of-tomorrow', slug:'echoes-of-tomorrow', title:'Echoes of Tomorrow', altTitles:['明日の残響'], type:'novel', status:'Ongoing', author:'Maya Chen', artist:'Maya Chen', genres:['Sci-Fi','Romance','Drama'], tags:['time-loop','letters','tokyo'], rating:4.7, ratingsCount:5400, views:620000, year:2024, origin:'USA', description:'Two strangers keep leaving voicemails for each other across a seven-year gap. One of them is about to stop answering.', palette:{bg:'#111111',accent:'#38bdf8',ink:'#f7f3ec',motif:'city'}, modes:['novel'] },
+  { id:'ghost-parcel', slug:'ghost-parcel', title:'Ghost Parcel', altTitles:['幽霊小包'], type:'manga', status:'Ongoing', author:'Sora Abe', artist:'Sora Abe', genres:['Mystery','Horror','Comedy'], tags:['ghost','delivery','parcels'], rating:4.5, ratingsCount:7100, views:880000, year:2024, origin:'Japan', description:'A courier delivers parcels to the dead. Most are grateful. One is furious — and it is addressed to her.', palette:{bg:'#0a0a0a',accent:'#a78bfa',ink:'#f7f3ec',motif:'moon'}, modes:['classic','cinematic'] },
+  { id:'regressor-baker', slug:'regressor-baker', title:'The Regressor Who Bakes', altTitles:['회귀자 베이커'], type:'manhwa', status:'Ongoing', author:'Kim Jiwon', artist:'Oh Sehun', genres:['Fantasy','Slice of Life','Action'], tags:['regression','baking','second-life'], rating:4.6, ratingsCount:9800, views:1340000, year:2024, origin:'Korea', description:'After dying in the apocalypse, a hero regresses — and opens a bakery instead of saving the world. The world keeps showing up hungry.', palette:{bg:'#f7f3ec',accent:'#ea580c',ink:'#111111',motif:'stars'}, modes:['classic'] },
+  { id:'sword-saint-dao', slug:'sword-saint-of-dao', title:'Sword Saint of Dao', altTitles:['道剑圣'], type:'manhua', status:'Ongoing', author:'Xu Feng', artist:'Xu Feng', genres:['Action','Fantasy','Adventure'], tags:['cultivation','sword','dao'], rating:4.7, ratingsCount:11800, views:1670000, year:2022, origin:'China', description:'A sword saint who lost his dao finds it again in the hands of a child who has never held a sword.', palette:{bg:'#111111',accent:'#c9a227',ink:'#f7f3ec',motif:'sword'}, modes:['classic','cinematic'] },
+  { id:'inkwell-chronicles', slug:'inkwell-chronicles', title:'The Inkwell Chronicles', altTitles:['インク壺年代記'], type:'novel', status:'Completed', author:'Priya Nair', artist:'Priya Nair', genres:['Fantasy','Historical','Adventure'], tags:['ink','chronicles','empire'], rating:4.8, ratingsCount:6900, views:810000, year:2022, origin:'India', description:'An epic of three scribes, one empire, and an inkwell that writes the future in a hand no one recognises.', palette:{bg:'#3b1d0d',accent:'#c9a227',ink:'#f7f3ec',motif:'library'}, modes:['novel'] },
+  { id:'midnight-diner-manga', slug:'midnight-diner-manga', title:'Midnight Diner: After Hours', altTitles:['深夜食堂'], type:'manga', status:'Ongoing', author:'Hiro Sato', artist:'Hiro Sato', genres:['Slice of Life','Drama'], tags:['diner','midnight','food'], rating:4.8, ratingsCount:14300, views:1560000, year:2023, origin:'Japan', description:'A diner that opens at midnight serves whatever the customer asks for — if they can pay in stories.', palette:{bg:'#0a0a0a',accent:'#f59e0b',ink:'#f7f3ec',motif:'food'}, modes:['classic'] },
+  { id:'throne-of-thorns', slug:'throne-of-thorns', title:'Throne of Thorns', altTitles:['가시 왕좌'], type:'manhwa', status:'Completed', author:'Bae Soojin', artist:'Bae Soojin', genres:['Fantasy','Romance','Drama'], tags:['throne','thorns','queen'], rating:4.7, ratingsCount:16900, views:2310000, year:2022, origin:'Korea', description:'A queen who grows thorns instead of tears must choose between her crown and the gardener who tends them.', palette:{bg:'#4a0e1f',accent:'#f7f3ec',ink:'#f7f3ec',motif:'crown'}, modes:['classic','cinematic'] },
+  { id:'wind-whisperer', slug:'wind-whisperer', title:'Wind Whisperer', altTitles:['风语者'], type:'manhua', status:'Ongoing', author:'Tang Yue', artist:'Tang Yue', genres:['Adventure','Fantasy','Romance'], tags:['wind','whisper','journey'], rating:4.6, ratingsCount:5400, views:690000, year:2024, origin:'China', description:'A girl who can hear the wind’s memories follows a voice across the desert to a city that moves.', palette:{bg:'#e0f2fe',accent:'#0369a1',ink:'#111111',motif:'city'}, modes:['classic'] },
+  { id:'cartographer-of-dreams', slug:'cartographer-of-dreams', title:'Cartographer of Dreams', altTitles:['夢の地図製作者'], type:'novel', status:'Ongoing', author:'Jonas Lindqvist', artist:'Jonas Lindqvist', genres:['Fantasy','Mystery','Adventure'], tags:['maps','dreams','cartographer'], rating:4.7, ratingsCount:4800, views:590000, year:2024, origin:'Sweden', description:'He maps dreams for a living. One morning he finds a map of his own dream — drawn in a hand that is not his.', palette:{bg:'#0a0a0a',accent:'#818cf8',ink:'#f7f3ec',motif:'stars'}, modes:['novel'] },
+  { id:'kaiju-kindergarten', slug:'kaiju-kindergarten', title:'Kaiju Kindergarten', altTitles:['怪獣幼稚園'], type:'manga', status:'Ongoing', author:'Momo Fujita', artist:'Momo Fujita', genres:['Comedy','Action','Slice of Life'], tags:['kaiju','kindergarten','wholesome'], rating:4.9, ratingsCount:20100, views:2980000, year:2024, origin:'Japan', description:'A retired kaiju runs a kindergarten for baby monsters. Nap time is a natural disaster.', featured:true, palette:{bg:'#f7f3ec',accent:'#16a34a',ink:'#111111',motif:'flame'}, modes:['classic','cinematic'] },
+  { id:'dungeon-realtor', slug:'dungeon-realtor', title:'Dungeon Realtor', altTitles:['던전 부동산'], type:'manhwa', status:'Ongoing', author:'Shin Taeyang', artist:'Shin Taeyang', genres:['Comedy','Fantasy','Adventure'], tags:['dungeon','realtor','comedy'], rating:4.6, ratingsCount:8700, views:1120000, year:2023, origin:'Korea', description:'He sells dungeons. Great light, open-plan traps, motivated seller — must see to disbelieve.', palette:{bg:'#111111',accent:'#facc15',ink:'#f7f3ec',motif:'temple'}, modes:['classic'] },
+];
+const BEATS: Record<string, string[]> = {
+  'nocturne-ink': ['In an immense land of nothingness. A lonely figure wanders through the mist.', 'A distant whisper alerts the traveller. The saint removes his hood to look around — eyes unsure and fearful.', 'An ominous structure stands before the saint. The humming sound seems to come from its direction. A vivid light shines through the circular portal.', 'There is no time. He must see it through the end.', 'Hesitantly, his hand draws forward.'],
+};
+export const SERIES: Series[] = RAW.map(r => ({ ...r, chapters: makeChapters(r, BEATS[r.id] || ['In an immense land of nothingness. A lonely figure wanders through the mist.', 'A distant whisper alerts the traveller.', 'An ominous structure stands before them.', 'There is no time.', 'Hesitantly, his hand draws forward.']) }));
+export const getSeries = (slug: string) => SERIES.find(s => s.slug === slug);
+export const searchSeries = (q: string, type?: string, genre?: string, status?: string, sort?: string) => {
+  let list = [...SERIES];
+  if (type && type !== 'all') list = list.filter(s => s.type === type);
+  if (genre && genre !== 'All') list = list.filter(s => s.genres.includes(genre));
+  if (status && status !== 'All') list = list.filter(s => s.status === status);
+  if (q) { const needle = q.toLowerCase(); list = list.filter(s => [s.title, s.author, s.artist, ...s.altTitles, ...s.genres, ...s.tags].join(' ').toLowerCase().includes(needle)); }
+  if (sort === 'popular') list.sort((a,b)=>b.views-a.views);
+  else if (sort === 'rating') list.sort((a,b)=>b.rating-a.rating);
+  else if (sort === 'az') list.sort((a,b)=>a.title.localeCompare(b.title));
+  else list.sort((a,b)=>b.views-a.views);
+  return list;
+};
+export const fmtViews = (n:number) => n>=1e6 ? (n/1e6).toFixed(1)+'M' : n>=1e3 ? (n/1e3).toFixed(0)+'K' : ''+n;

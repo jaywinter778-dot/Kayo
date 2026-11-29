@@ -1,0 +1,5 @@
+import Link from 'next/link';
+import { SERIES } from '@/lib/data';
+export default function Latest(){
+  return (<div className="max-w-7xl mx-auto px-4 py-10"><div className="eyebrow text-[#c8102e]">Fresh chapters</div><h1 className="font-display font-black text-[42px] uppercase mt-2">Latest Updates</h1><div className="mt-8 border-2 border-black divide-y-2 divide-black bg-white">{SERIES.flatMap(s=>s.chapters.slice(-2).map(c=>({s,c}))).sort((a,b)=>b.c.date.localeCompare(a.c.date)).slice(0,24).map(({s,c})=>(<Link key={s.id+c.number} href={`/read/${s.slug}/${c.number}?mode=${s.modes[0]}`} className="flex items-center gap-4 px-4 py-4 hover:bg-[#f7f3ec]"><span className="w-2 h-2 rounded-full bg-[#c8102e] shrink-0" /><span className="font-display font-bold flex-1">{s.title}</span><span className="hidden sm:block text-sm text-neutral-500">Ch. {c.number} — {c.title}</span><span className="text-xs text-neutral-400">{c.date}</span><span className="font-cond text-[12px] tracking-wider uppercase">Read →</span></Link>))}</div></div>);
+}
